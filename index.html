@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16733b">
+  <title>Cavatorta France — Diagnostic industriel</title>
+  <style>
+    :root{--green:#16733b;--green-dark:#0d5129;--yellow:#f4d329;--ink:#17231b;--muted:#647067;--paper:#f5f8f4;--line:#dce5dc}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink)}
+    header{background:linear-gradient(115deg,var(--green-dark),var(--green));color:white;padding:28px 20px 24px;border-bottom:7px solid var(--yellow)}
+    .wrap{max-width:1100px;margin:auto}header .brand{font-size:14px;letter-spacing:2px;font-weight:bold;color:var(--yellow);text-transform:uppercase}
+    h1{margin:8px 0 6px;font-size:clamp(27px,4vw,40px)}header p{margin:0;color:#e8f3e9}
+    main{max-width:1100px;margin:26px auto;padding:0 18px 50px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.tab{border:1px solid var(--line);background:white;color:var(--green-dark);padding:11px 16px;border-radius:9px;font-weight:bold;cursor:pointer}
+    .tab.active{background:var(--yellow);border-color:var(--yellow);color:#26301f}
+    .panel{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 5px 20px #163b1c0c;margin-bottom:18px}
+    h2{margin:0 0 8px;color:var(--green-dark);font-size:23px}h3{margin:0 0 9px;color:var(--green-dark)}.sub{color:var(--muted);margin:0 0 18px;line-height:1.5}
+    .machines,.symptoms,.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+    button{font:inherit}.machine,.symptom{padding:17px 12px;border:2px solid var(--line);border-radius:11px;background:#fff;cursor:pointer;text-align:left;transition:.15s}
+    .machine strong{display:block;font-size:22px;color:var(--green);margin-bottom:5px}.machine span,.symptom span{font-size:13px;color:var(--muted)}
+    .machine:hover,.symptom:hover,.machine.selected,.symptom.selected{border-color:var(--green);background:#f0f8f1}
+    .symptom{font-weight:bold;min-height:76px}.symptom.selected{box-shadow:inset 0 0 0 1px var(--green)}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
+    label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cbd7cc;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+    textarea{min-height:92px;resize:vertical}.primary{background:var(--green);color:white;border:0;border-radius:9px;padding:13px 20px;font-weight:bold;cursor:pointer}.primary:hover{background:var(--green-dark)}
+    .secondary{background:white;color:var(--green-dark);border:1px solid var(--green);border-radius:9px;padding:11px 16px;font-weight:bold;cursor:pointer}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hidden{display:none!important}
+    .alert{background:#fff8d8;border-left:5px solid var(--yellow);padding:13px 15px;border-radius:7px;line-height:1.5;margin:15px 0}
+    .result{border-top:5px solid var(--yellow)}.result ul{padding-left:22px;line-height:1.65}.result li{margin:5px 0}
+    .tag{display:inline-block;background:#eaf4eb;color:var(--green-dark);padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold;margin:0 6px 8px 0}
+    .history-item{padding:12px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+    @media print{header,.tabs,.no-print,footer{display:none!important}body{background:white}.panel{box-shadow:none;border:0}}
+  </style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Cavatorta France</div>
+  <h1>Diagnostic industriel</h1>
+  <p>Outil d’aide au diagnostic et à la maintenance des machines de production</p>
+</div></header>
+<main>
+  <nav class="tabs no-print" aria-label="Navigation">
+    <button class="tab active" data-tab="diagnostic">Diagnostic</button>
+    <button class="tab" data-tab="guide">Guide maintenance</button>
+    <button class="tab" data-tab="history">Historique</button>
+  </nav>
+
+  <section id="diagnostic">
+    <div class="panel">
+      <h2>1. Choisir la machine</h2>
+      <p class="sub">Sélectionnez la machine concernée par le problème.</p>
+      <div class="machines" id="machines">
+        <button class="machine" data-machine="GR"><strong>GR</strong><span>Machine GR</span></button>
+        <button class="machine" data-machine="LGR"><strong>LGR</strong><span>Machine LGR</span></button>
+        <button class="machine" data-machine="GZFS"><strong>GZFS</strong><span>Machine GZFS</span></button>
+        <button class="machine" data-machine="GZFZ"><strong>GZFZ</strong><span>Machine GZFZ</span></button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Décrire le problème</h2>
+      <p class="sub">Choisissez le symptôme le plus proche de ce que vous constatez.</p>
+      <div class="symptoms" id="symptoms">
+        <button class="symptom" data-symptom="start">La machine ne démarre pas</button>
+        <button class="symptom" data-symptom="stop">La machine s’arrête en production</button>
+        <button class="symptom" data-symptom="motor">Un moteur ne tourne pas</button>
+        <button class="symptom" data-symptom="noise">Bruit ou vibration anormale</button>
+        <button class="symptom" data-symptom="jam">Blocage mécanique</button>
+        <button class="symptom" data-symptom="quality">Problème de qualité de fabrication</button>
+        <button class="symptom" data-symptom="feed">Problème d’alimentation du fil / matière</button>
+        <button class="symptom" data-symptom="weld">Défaut de soudure</button>
+        <button class="symptom" data-symptom="cut">Défaut de coupe</button>
+        <button class="symptom" data-symptom="sensor">Défaut de capteur / détection</button>
+      </div>
+      <div class="fields">
+        <div><label for="duration">Depuis quand le problème est-il présent ?</label><input id="duration" placeholder="Ex. : depuis ce matin"></div>
+        <div><label for="alarm">Code défaut / alarme affiché</label><input id="alarm" placeholder="Ex. : défaut variateur, code..."></div>
+      </div>
+      <div style="margin-top:14px"><label for="details">Observations complémentaires</label><textarea id="details" placeholder="Décrivez ce qui se passe, les bruits, les voyants, les circonstances..."></textarea></div>
+      <div class="actions no-print"><button class="primary" id="diagnose">Lancer le diagnostic</button><button class="secondary" id="reset">Réinitialiser</button></div>
+    </div>
+    <div id="result" class="panel result hidden" aria-live="polite"></div>
+  </section>
+
+  <section id="guide" class="hidden">
+    <div class="panel">
+      <h2>Guide de maintenance</h2>
+      <p class="sub">Points de contrôle généraux. Toujours suivre les procédures internes et la documentation constructeur.</p>
+      <div class="checks">
+        <article><h3>Électricité</h3><ul><li>Contrôler les voyants et messages d’alarme.</li><li>Vérifier visuellement les connexions accessibles hors tension.</li><li>Rechercher un déclenchement de protection.</li></ul></article>
+        <article><h3>Mécanique</h3><ul><li>Vérifier l’état des courroies, chaînes et guidages.</li><li>Rechercher un jeu, une usure ou un corps étranger.</li><li>Contrôler la lubrification selon le plan prévu.</li></ul></article>
+        <article><h3>Capteurs</h3><ul><li>Vérifier l’alignement et la propreté des capteurs.</li><li>Contrôler leur fixation et leur câble.</li><li>Ne pas shunter une détection.</li></ul></article>
+        <article><h3>Pneumatique</h3><ul><li>Rechercher une fuite audible.</li><li>Contrôler la pression selon les consignes machine.</li><li>Vérifier l’état des tuyaux et raccords.</li></ul></article>
+        <article><h3>Sécurité</h3><ul><li>Contrôler visuellement les protecteurs et arrêts d’urgence.</li><li>Ne jamais neutraliser un dispositif de sécurité.</li><li>Faire vérifier tout défaut de sécurité avant redémarrage.</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="panel"><h2>Historique de la session</h2><p class="sub">Les diagnostics réalisés sur cette page restent dans l’historique de ce navigateur pendant la session.</p><div id="historyList">Aucun diagnostic pour le moment.</div><div class="actions no-print"><button class="secondary" id="clearHistory">Effacer l’historique</button></div></div>
+  </section>
+  <div class="alert"><strong>Consigne de sécurité :</strong> avant toute intervention, arrêter la machine, isoler et consigner toutes les sources d’énergie (électrique, pneumatique, mécanique…) et vérifier l’absence d’énergie. Toute intervention doit être réalisée par du personnel habilité. Ne jamais contourner un protecteur ou un dispositif de sécurité.</div>
+</main>
+<footer>Cavatorta France · Outil d’aide au diagnostic — Les contrôles proposés sont indicatifs.</footer>
+<script>
+(() => {
+  const causes = {
+    start:{title:"La machine ne démarre pas",causes:["Arrêt d’urgence enclenché ou protecteur de sécurité ouvert.","Absence d’alimentation électrique ou protection déclenchée.","Défaut automate, variateur ou autorisation de démarrage manquante."],checks:["Relever les voyants et le message exact affiché.","Vérifier l’état des arrêts d’urgence et des protecteurs sans les neutraliser.","Faire contrôler les alimentations et protections par une personne habilitée.","Consulter l’historique des défauts de l’automate ou du variateur."]},
+    stop:{title:"Arrêt en cours de production",causes:["Déclenchement d’une sécurité ou d’une protection thermique.","Surcharge, bourrage ou effort mécanique anormal.","Défaut intermittent de capteur, alimentation ou variateur."],checks:["Noter l’étape exacte à laquelle l’arrêt se produit.","Relever le code défaut avant tout acquittement.","Rechercher un bourrage ou une surcharge après consignation.","Faire contrôler les protections et signaux intermittents."]},
+    motor:{title:"Moteur qui ne tourne pas",causes:["Ordre de marche ou autorisation absent.","Protection moteur déclenchée ou défaut variateur.","Problème de câblage, moteur ou transmission mécanique."],checks:["Identifier le moteur et relever l’état du variateur/ démarreur.","Contrôler les protections selon la procédure électrique.","Après consignation, vérifier que la transmission n’est pas bloquée.","Faire mesurer le moteur et les circuits par une personne habilitée."]},
+    noise:{title:"Bruit ou vibration anormale",causes:["Roulement, palier ou élément de transmission usé.","Désalignement, desserrage ou manque de lubrification.","Contact anormal entre pièces ou accumulation de matière."],checks:["Localiser précisément la zone du bruit sans approcher les parties mobiles.","Arrêter et consigner avant inspection.","Vérifier fixations, alignement, roulements et lubrification.","Comparer avec le bruit habituel de fonctionnement."]},
+    jam:{title:"Blocage mécanique",causes:["Accumulation de matière ou corps étranger.","Guidage, rouleau ou transmission grippé.","Réglage mécanique incorrect ou pièce endommagée."],checks:["Arrêter et consigner toutes les énergies.","Ne jamais retirer un bourrage machine en mouvement.","Inspecter les zones de passage de matière et les guidages.","Vérifier l’état des pièces et les réglages selon la notice."]},
+    quality:{title:"Problème de qualité",causes:["Réglage machine ou tension matière inadapté.","Usure d’un outil, rouleau ou élément de guidage.","Variation de matière première ou fonctionnement irrégulier."],checks:["Identifier le défaut et l’endroit précis où il apparaît.","Comparer les réglages actuels aux paramètres validés.","Contrôler l’état des outils et guidages après consignation.","Vérifier la régularité de la matière entrante."]},
+    feed:{title:"Alimentation du fil / matière",causes:["Bobine ou matière mal positionnée.","Fil coincé, dérouleur freiné ou guidage encrassé.","Capteur de présence ou commande d’avance défaillant."],checks:["Arrêter et consigner avant de dégager un fil coincé.","Contrôler le cheminement et le positionnement de la bobine.","Inspecter galets, guides et dispositifs de tension.","Vérifier les capteurs sans shunter leur fonction."]},
+    weld:{title:"Défaut de soudure",causes:["Paramètres de soudage non conformes à la recette validée.","Mauvais contact, encrassement ou usure des électrodes.","Variation de matière ou défaut du circuit de soudage."],checks:["Relever les paramètres et alarmes sans modifier les réglages au hasard.","Contrôler l’état et la propreté des électrodes machine consignée.","Faire vérifier les connexions et le circuit par du personnel habilité.","Comparer avec un échantillon conforme et la procédure qualité."]},
+    cut:{title:"Défaut de coupe",causes:["Outil de coupe usé ou endommagé.","Mauvais positionnement ou réglage du système de coupe.","Commande, capteur ou actionneur de coupe défaillant."],checks:["Arrêter et consigner avant d’inspecter l’outil.","Contrôler visuellement l’usure et la fixation de l’outil.","Vérifier les réglages de référence dans la documentation.","Relever les défauts de commande ou d’actionneur."]},
+    sensor:{title:"Défaut de capteur / détection",causes:["Capteur encrassé, désaligné ou desserré.","Câble ou connecteur endommagé.","Cible de détection absente ou signal instable."],checks:["Identifier le capteur concerné à partir du message défaut.","Nettoyer et contrôler son alignement machine sécurisée.","Inspecter le câble et le connecteur hors tension.","Faire contrôler le signal par une personne habilitée, sans shunt."]}
+  };
+  let machine = "", symptom = "";
+  const history = [];
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+    ["diagnostic","guide","history"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
+  }));
+  document.querySelectorAll(".machine").forEach(btn=>btn.addEventListener("click",()=>{
+    machine=btn.dataset.machine;document.querySelectorAll(".machine").forEach(b=>b.classList.toggle("selected",b===btn));
+  }));
+  document.querySelectorAll(".symptom").forEach(btn=>btn.addEventListener("click",()=>{
+    symptom=btn.dataset.symptom;document.querySelectorAll(".symptom").forEach(b=>b.classList.toggle("selected",b===btn));
+  }));
+  $("diagnose").addEventListener("click",()=>{
+    if(!machine||!symptom){alert("Veuillez sélectionner une machine et un symptôme.");return;}
+    const d=causes[symptom], duration=$("duration").value.trim(), alarm=$("alarm").value.trim(), details=$("details").value.trim();
+    $("result").innerHTML=`<h2>Résultat du diagnostic</h2><span class="tag">Machine ${machine}</span><span class="tag">Piste de diagnostic</span><h3>${d.title}</h3><p><strong>Causes possibles</strong></p><ul>${d.causes.map(x=>`<li>${x}</li>`).join("")}</ul><p><strong>Contrôles recommandés</strong></p><ol>${d.checks.map(x=>`<li>${x}</li>`).join("")}</ol><div class="alert"><strong>Important :</strong> ce résultat est une aide générale, pas un diagnostic certain. Vérifiez les informations avec la documentation technique propre à la machine ${machine}.</div><p><strong>Informations saisies</strong><br>Durée : ${escapeHtml(duration||"Non renseignée")}<br>Alarme : ${escapeHtml(alarm||"Aucune indiquée")}<br>Observations : ${escapeHtml(details||"Aucune")}</p><div class="actions no-print"><button class="primary" onclick="window.print()">Imprimer le rapport</button></div>`;
+    $("result").classList.remove("hidden");
+    history.unshift({machine, title:d.title, alarm, date:new Date().toLocaleString("fr-FR")});renderHistory();
+    $("result").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function renderHistory(){$("historyList").innerHTML=history.length?history.map(h=>`<div class="history-item"><strong>${h.machine} — ${h.title}</strong><br><small>${h.date}${h.alarm?" · Alarme : "+escapeHtml(h.alarm):""}</small></div>`).join(""):"Aucun diagnostic pour le moment.";}
+  $("reset").addEventListener("click",()=>{machine="";symptom="";document.querySelectorAll(".machine,.symptom").forEach(b=>b.classList.remove("selected"));["duration","alarm","details"].forEach(id=>$(id).value="");$("result").classList.add("hidden");$("result").innerHTML="";});
+  $("clearHistory").addEventListener("click",()=>{history.length=0;renderHistory();});
+})();
+</script>
+</body>
+</html>
